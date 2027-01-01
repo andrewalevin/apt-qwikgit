@@ -20,28 +20,32 @@ if [[ -z "$KEY_FINGERPRINT" ]]; then
   exit 1
 fi
 
-DIST_DIR="$SITE_DIR/dists/stable"
+DIST_DIR="dists/stable"
 PACKAGE_DIR="$DIST_DIR/main/binary-all"
 
-mkdir -p "$PACKAGE_DIR"
+mkdir -p "$SITE_DIR/$PACKAGE_DIR"
 
-apt-ftparchive packages "$SITE_DIR/pool" > "$PACKAGE_DIR/Packages"
-gzip -n -9 -c "$PACKAGE_DIR/Packages" > "$PACKAGE_DIR/Packages.gz"
+(
+  cd "$SITE_DIR"
 
-apt-ftparchive \
-  -o APT::FTPArchive::Release::Origin="Andrew Alevin" \
-  -o APT::FTPArchive::Release::Label="QwikGit" \
-  -o APT::FTPArchive::Release::Suite="stable" \
-  -o APT::FTPArchive::Release::Codename="stable" \
-  -o APT::FTPArchive::Release::Architectures="all" \
-  -o APT::FTPArchive::Release::Components="main" \
-  release "$DIST_DIR" > "$DIST_DIR/Release"
+  apt-ftparchive packages pool > "$PACKAGE_DIR/Packages"
+  gzip -n -9 -c "$PACKAGE_DIR/Packages" > "$PACKAGE_DIR/Packages.gz"
+
+  apt-ftparchive \
+    -o APT::FTPArchive::Release::Origin="Andrew Alevin" \
+    -o APT::FTPArchive::Release::Label="QwikGit" \
+    -o APT::FTPArchive::Release::Suite="stable" \
+    -o APT::FTPArchive::Release::Codename="stable" \
+    -o APT::FTPArchive::Release::Architectures="all" \
+    -o APT::FTPArchive::Release::Components="main" \
+    release "$DIST_DIR" > "$DIST_DIR/Release"
+)
 
 gpg --batch --yes --export "$KEY_FINGERPRINT" > "$SITE_DIR/key.gpg"
 
 GPG_ARGS=(--batch --yes --pinentry-mode loopback --passphrase "${APT_GPG_PASSPHRASE:-}" --local-user "$KEY_FINGERPRINT")
 
-gpg "${GPG_ARGS[@]}" --clearsign --output "$DIST_DIR/InRelease" "$DIST_DIR/Release"
-gpg "${GPG_ARGS[@]}" --detach-sign --output "$DIST_DIR/Release.gpg" "$DIST_DIR/Release"
+gpg "${GPG_ARGS[@]}" --clearsign --output "$SITE_DIR/$DIST_DIR/InRelease" "$SITE_DIR/$DIST_DIR/Release"
+gpg "${GPG_ARGS[@]}" --detach-sign --output "$SITE_DIR/$DIST_DIR/Release.gpg" "$SITE_DIR/$DIST_DIR/Release"
 
 printf '✅ APT repository metadata generated and signed.\n'
