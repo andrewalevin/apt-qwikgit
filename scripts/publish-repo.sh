@@ -21,22 +21,25 @@ if [[ -z "$KEY_FINGERPRINT" ]]; then
 fi
 
 DIST_DIR="dists/stable"
-PACKAGE_DIR="$DIST_DIR/main/binary-all"
-
-mkdir -p "$SITE_DIR/$PACKAGE_DIR"
+mkdir -p "$SITE_DIR/$DIST_DIR/main"
 
 (
   cd "$SITE_DIR"
 
-  apt-ftparchive packages pool > "$PACKAGE_DIR/Packages"
-  gzip -n -9 -c "$PACKAGE_DIR/Packages" > "$PACKAGE_DIR/Packages.gz"
+  for ARCH in amd64 arm64 armhf; do
+    PACKAGE_DIR="$DIST_DIR/main/binary-$ARCH"
+    mkdir -p "$PACKAGE_DIR"
+
+    apt-ftparchive packages pool > "$PACKAGE_DIR/Packages"
+    gzip -n -9 -c "$PACKAGE_DIR/Packages" > "$PACKAGE_DIR/Packages.gz"
+  done
 
   apt-ftparchive \
     -o APT::FTPArchive::Release::Origin="Andrew Alevin" \
     -o APT::FTPArchive::Release::Label="QwikGit" \
     -o APT::FTPArchive::Release::Suite="stable" \
     -o APT::FTPArchive::Release::Codename="stable" \
-    -o APT::FTPArchive::Release::Architectures="all" \
+    -o APT::FTPArchive::Release::Architectures="amd64 arm64 armhf" \
     -o APT::FTPArchive::Release::Components="main" \
     release "$DIST_DIR" > "$DIST_DIR/Release"
 )
