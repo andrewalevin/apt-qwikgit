@@ -25,6 +25,8 @@ sudo apt update
 sudo apt install qwikgit
 ```
 
+The package is architecture-independent and is indexed for `amd64`, `arm64`, and `armhf` systems.
+
 ## Usage
 
 ```bash
@@ -35,6 +37,14 @@ qwikgit release
 ```
 
 The `qw` command is also installed as a short alias for `qwikgit`.
+
+To create optional numbered shortcuts (`12`, `23`, and `34`), run:
+
+```bash
+qwikgit-magic-setup
+```
+
+The setup script installs these commands under `~/.local/bin`. Add that directory to your `PATH` if it is not already present.
 
 GitHub CLI (`gh`) is optional and is required only for creating GitHub Releases:
 
