@@ -1,0 +1,12 @@
+Package: qwikgit
+Version: @VERSION@
+Section: utils
+Priority: optional
+Architecture: all
+Depends: bash, git
+Recommends: gh
+Maintainer: QwikGit <andrewalevin@users.noreply.github.com>
+Homepage: https://github.com/andrewalevin/qwikgit-core
+Description: Lightweight Bash-based Git automation CLI
+ QwikGit automates everyday Git workflows, including commits, pushes,
+ Git tags, and GitHub Releases.
